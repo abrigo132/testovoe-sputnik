@@ -95,11 +95,12 @@ class FileService:
                 status_code=status.HTTP_404_NOT_FOUND, detail="File not found"
             )
         stored_path = STORAGE_DIR / file_item.stored_name
-        if stored_path.exists():
-            stored_path.unlink()
         await self.alert_repo.delete_by_file_id(file_id=file_id)
         await self.file_repo.delete(file_item)
         await self.db_session.commit()
+
+        if stored_path.exists():
+            stored_path.unlink()
 
     async def get_file_path(self, file_id: str) -> tuple[StoredFile, Path]:
         file_item = await self.get_file(file_id)
