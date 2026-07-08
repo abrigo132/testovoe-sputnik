@@ -3,7 +3,6 @@ import asyncio
 
 from src.core.celery_app import celery_app
 from src.core.services import AlertService
-from src.tasks.base import async_to_sync
 from src.core import settings
 
 
