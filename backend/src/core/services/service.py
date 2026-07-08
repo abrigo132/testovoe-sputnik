@@ -49,7 +49,6 @@ class FileService:
         suffix = Path(upload_file.filename or "").suffix
         stored_name = f"{file_id}{suffix}"
         stored_path = STORAGE_DIR / stored_name
-        stored_path.write_bytes(content)
 
         file_item = StoredFile(
             id=file_id,
@@ -65,6 +64,16 @@ class FileService:
 
         await self.file_repo.create(file_item)
         await self.db_session.commit()
+
+        try:
+            stored_path.write_bytes(content)
+        except Exception:
+            await self.file_repo.delete(file_item)
+            await self.db_session.commit()
+            raise HTTPException(
+                status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+                detail="Failed to save file to disk",
+            )
 
         return file_item
 
